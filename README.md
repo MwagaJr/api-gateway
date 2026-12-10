@@ -1,113 +1,106 @@
-# API Gateway
+# API Gateway & Tester
 
-A centralized API Gateway for authentication, request routing, and role-based access control across multiple integrated systems.
+A Postman-style tool for building, sending and saving API requests. A **React** front end lets you compose requests; a **Laravel** back end forwards them to the target API, logs every call, and stores saved requests.
 
 ---
 
-## 🚀 Overview
+## 🚀 Features
 
-This project acts as a middleware layer between clients and backend services.  
-It provides:
-
-- Centralized authentication
-- Role-based access control (RBAC)
-- Request forwarding to backend services
-- Multi-system integration support
-- Scalable architecture for microservices
+- **Request builder**: choose the method (GET, POST, PUT, DELETE), enter a URL, and edit headers, query parameters and a JSON body
+- **Gateway forwarding**: the Laravel back end sends the request on your behalf and returns the status, duration, response headers and body
+- **Saved requests**: name and save any request; saved requests appear in the **Collections** sidebar and load back into the editor with one click
+- **History**: every request you send in the session is listed in the History panel
+- **Request logging**: each forwarded call is stored in the `request_logs` table (method, URL, headers, body, response, status code, duration) and written to the Laravel log
+- **Sample endpoints** for trying it out: ping, echo, a token-protected endpoint and a simulated server error
 
 ---
 
 ## 📁 Project Structure
+
+```
 api-gateway/
-│
-├── gateway-backend/ # API Gateway backend service
-├── gateway-frontend-react/ # React frontend (Vite)
+├── gateway-backend/          # Laravel API (forwarding, logging, saved requests)
+├── gateway-frontend-react/   # React + Vite user interface
 └── README.md
-
-
----
-
-## 🛠 Technologies Used
-
-### Backend
-- Laravel 
-- REST API
-- MySQL
-
-### Frontend
-- React
-- Vite
-- Axios
-- Modern ES6+
+```
 
 ---
 
-## 🔐 Features
+## 🛠 Technologies
 
-- User Authentication
-- Role-Based System Access
-- Single Sign-On (SSO) Ready
-- Secure API Routing
-- Multi-system Dashboard
-- Token-based Authorization
+**Back end:** Laravel 12 · PHP 8.2+ · MySQL (SQLite works for local testing) · Laravel HTTP client
+**Front end:** React 19 · Vite · Axios
 
 ---
 
 ## ⚙️ Installation
 
-### 1️⃣ Clone the Repository
+### 1. Back end
 
 ```bash
 git clone https://github.com/MwagaJr/api-gateway.git
-cd api-gateway
-2️⃣ Backend Setup
-cd gateway-backend
+cd api-gateway/gateway-backend
 composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
-php artisan serve
-3️⃣ Frontend Setup
-cd gateway-frontend-react
+php artisan serve          # http://localhost:8000
+```
+
+### 2. Front end
+
+```bash
+cd ../gateway-frontend-react
 npm install
-npm run dev
-🌍 Architecture
+npm run dev                # http://localhost:5173
+```
 
-Client → API Gateway → Multiple Backend Services
+The front end calls `http://localhost:8000` by default. To use another address, create `gateway-frontend-react/.env` with:
 
-The gateway handles:
+```
+VITE_API_URL=http://your-backend-host
+```
 
-Authentication
+CORS allows `http://localhost:5173` (see `gateway-backend/config/cors.php`).
 
-Authorization
+---
 
-Request validation
+## 🔌 Back-end Endpoints
 
-Routing to appropriate services
+| Method | Endpoint                 | Description |
+|--------|--------------------------|-------------|
+| POST   | `/api/gateway/send`      | Forward a request. Body: `method`, `url`, `headers`, `query_params`, `body` |
+| GET    | `/api/collections`       | List saved requests (newest first) |
+| POST   | `/api/collections/save`  | Save a request. Body: `name`, `method`, `url`, `headers`, `query_params`, `body` |
+| GET    | `/api/sample/ping`       | Health check |
+| POST   | `/api/sample/echo`       | Echoes back the method, headers, query and body |
+| GET    | `/api/sample/secure`     | Returns 200 with header `Authorization: Bearer test-token-123`, otherwise 401 |
+| GET    | `/api/sample/error`      | Simulated 500 error |
 
-🔒 Security
+---
 
-Token-based authentication
+## 🌍 How It Works
 
-Role-based access control
+```
+React UI  →  Laravel gateway (/api/gateway/send)  →  Target API
+                    │
+                    └─ stores the call in request_logs
+```
 
-Centralized access validation
+> **Tip:** when trying the sample endpoints locally, run a second back-end instance (for example `php artisan serve --port=8002`) and send requests to it. PHP's built-in server handles one request at a time, so the gateway can't call itself on the same port.
 
-Secure inter-service communication
+---
 
-📌 Future Improvements
+## 🧭 Planned
 
-OAuth2 / OpenID Connect support
+- User authentication and role-based access to the gateway
+- Grouping saved requests into named collections
+- Request-log viewer in the UI
+- Rate limiting and Docker support
 
-Rate limiting
+---
 
-API monitoring
+## 👤 Author
 
-Logging & analytics dashboard
-
-Docker support
-
-👤 Author
-
-Alex Mwaga
-alexmwaga17@gmail.com
+Alex Mwaga, Full-Stack Developer (Laravel, React, Angular, Spring Boot)
+📧 alexmwaga17@gmail.com
