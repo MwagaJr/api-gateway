@@ -45,6 +45,7 @@ body {
 
 .collection-item small {
   color: #d1d5db;
+  word-break: break-all;
 }
 
 /* MAIN */
@@ -144,4 +145,30 @@ textarea {
   color: #2563eb;
   cursor: pointer;
   font-size: 14px;
+}
+
+/* SAVE BAR */
+.save-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.save-bar input {
+  flex: 1;
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.save-msg {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.sidebar-note {
+  font-size: 13px;
+  color: #9ca3af;
 }

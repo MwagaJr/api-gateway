@@ -74,11 +74,24 @@ class ApiGatewayController extends Controller
                 'body'     => $response->json() ?? $response->body(),
             ]);
 
+            $responseBody = $response->json() ?? $response->body();
+
+            // Store every call so it can be reviewed later
+            RequestLog::create([
+                'method'      => strtoupper($method),
+                'url'         => $url,
+                'headers'     => $headers,
+                'body'        => $body,
+                'response'    => ['body' => $responseBody],
+                'status_code' => (string) $response->status(),
+                'duration'    => $duration . ' ms',
+            ]);
+
             return response()->json([
                 'status'   => $response->status(),
                 'duration' => $duration . ' ms',
                 'headers'  => $response->headers(),
-                'body'     => $response->json() ?? $response->body(),
+                'body'     => $responseBody,
             ]);
 
         } catch (\Throwable $e) {
@@ -89,6 +102,16 @@ class ApiGatewayController extends Controller
                 'url'     => $url,
                 'method'  => strtoupper($method),
                 'trace'   => $e->getTraceAsString(),
+            ]);
+
+            RequestLog::create([
+                'method'      => strtoupper($method),
+                'url'         => $url,
+                'headers'     => $headers,
+                'body'        => $body,
+                'response'    => ['error' => $e->getMessage()],
+                'status_code' => null,
+                'duration'    => round((microtime(true) - $startTime) * 1000, 2) . ' ms',
             ]);
 
             return response()->json([
